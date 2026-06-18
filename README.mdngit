@@ -1,0 +1,1 @@
+# gesturekey initngit add .ngit commit -m first commitngit branch -M main git remote set-url origin https://LUCASXLL99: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@github.com/LUCASXLL99/gesturekey.gitn git push -u origin main
