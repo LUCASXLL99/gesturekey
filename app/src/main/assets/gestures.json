@@ -1,0 +1,415 @@
+{
+  "_schema": "gesturekey-v1",
+
+  "_ajuda": {
+    "como_editar": "Este arquivo controla o que cada gesto faz. Edite e reabra o teclado.",
+    "valores_de_acao": {
+      "caractere": "Qualquer letra ou símbolo entre aspas: 'a', 'e', '1', '!', etc.",
+      "comandos_especiais": {
+        "SPACE":         "insere espaço",
+        "BACKSPACE":     "apaga um caractere para a esquerda",
+        "BACKSPACE_WORD":"apaga a palavra inteira",
+        "ENTER":         "confirma / nova linha",
+        "SHIFT":         "próxima letra maiúscula, depois volta ao normal",
+        "CAPS_LOCK":     "tudo maiúsculo até pressionar SHIFT de novo",
+        "NUM_MODE":      "ativa camada numérica (mesmos gestos → números)",
+        "SYM_MODE":      "ativa camada de símbolos",
+        "BASE_MODE":     "volta para a camada base (minúsculas)",
+        "SELECT_LEFT":   "move cursor com seleção para a esquerda",
+        "SELECT_RIGHT":  "move cursor com seleção para a direita",
+        "SELECT_ALL":    "seleciona tudo (Ctrl+A)",
+        "COPY":          "copiar (Ctrl+C)",
+        "PASTE":         "colar (Ctrl+V)",
+        "CUT":           "recortar (Ctrl+X)",
+        "NONE":          "nenhuma ação (desativa este gesto)"
+      }
+    },
+    "tiers": {
+      "CONTROL":  "cursor em tempo real (FIST e PINCH_MIDDLE são fixos pelo sistema)",
+      "COMMAND":  "ação com hold-repeat automático (backspace, espaço, enter)",
+      "MODE":     "troca de camada (SHIFT, NUM, SYM)",
+      "CHAR":     "caractere único — a camada ativa decide qual"
+    },
+    "camadas": {
+      "base":  "comportamento padrão (minúsculas)",
+      "num":   "quando NUM_MODE está ativo",
+      "sym":   "quando SYM_MODE está ativo",
+      "null":  "herda da camada base"
+    },
+    "nota_shift_caps": [
+      "SHIFT (one-shot): pressione SHIFT → próximo char sai maiúsculo → volta sozinho",
+      "CAPS_LOCK: pressione CAPS_LOCK → tudo maiúsculo até nova pressão de SHIFT",
+      "Double-tap SHIFT também ativa CAPS_LOCK"
+    ]
+  },
+
+  "dwell_ms": {
+    "_ajuda": "Tempo que o gesto deve ficar parado antes de disparar. Aumentar = menos falso positivo. Diminuir = mais responsivo.",
+    "CHAR":    220,
+    "COMMAND": 180,
+    "MODE":    280
+  },
+
+  "guard_ms": {
+    "_ajuda": "Tempo de silêncio após qualquer ação disparar (evita disparo do 'sair do gesto').",
+    "value": 350
+  },
+
+  "gestures": [
+
+    {
+      "id": 0,
+      "gesture": "OPEN_HAND",
+      "descricao": "Mão completamente aberta — 5 dedos estendidos",
+      "tier": "COMMAND",
+      "holdDelayMs": 400,
+      "repeatRateMs": 130,
+      "base":  "SPACE",
+      "num":   null,
+      "sym":   null
+    },
+
+    {
+      "id": 1,
+      "gesture": "FIST",
+      "descricao": "Punho fechado — CURSOR (move o cursor com a mão)",
+      "tier": "CONTROL",
+      "base": "NONE",
+      "_nota": "CONTROL é processado pelo sistema de movimento — não produz caractere"
+    },
+
+    {
+      "id": 2,
+      "gesture": "THUMBS_UP",
+      "descricao": "Polegar para cima",
+      "tier": "CHAR",
+      "base": "u",
+      "num":  "5",
+      "sym":  "^"
+    },
+
+    {
+      "id": 3,
+      "gesture": "THUMBS_DOWN",
+      "descricao": "Polegar para baixo",
+      "tier": "CHAR",
+      "base": ",",
+      "num":  "6",
+      "sym":  "&"
+    },
+
+    {
+      "id": 4,
+      "gesture": "POINT_INDEX",
+      "descricao": "Indicador apontando (genérico, sem direção clara)",
+      "tier": "CHAR",
+      "base": "a",
+      "num":  "1",
+      "sym":  "@"
+    },
+
+    {
+      "id": 5,
+      "gesture": "PEACE_V",
+      "descricao": "V da vitória — SHIFT (próxima letra maiúscula)",
+      "tier": "MODE",
+      "base":  "SHIFT",
+      "shift": "CAPS_LOCK",
+      "caps":  "BASE_MODE",
+      "num":   "BASE_MODE",
+      "sym":   "BASE_MODE"
+    },
+
+    {
+      "id": 6,
+      "gesture": "THREE_FINGERS",
+      "descricao": "Indicador, médio e anelar estendidos",
+      "tier": "CHAR",
+      "base": "e",
+      "num":  "2",
+      "sym":  "#"
+    },
+
+    {
+      "id": 7,
+      "gesture": "FOUR_FINGERS",
+      "descricao": "Quatro dedos estendidos (sem polegar)",
+      "tier": "CHAR",
+      "base": "i",
+      "num":  "3",
+      "sym":  "$"
+    },
+
+    {
+      "id": 8,
+      "gesture": "PINCH_INDEX",
+      "descricao": "Polegar e indicador pinçados",
+      "tier": "CHAR",
+      "base": "o",
+      "num":  "4",
+      "sym":  "%"
+    },
+
+    {
+      "id": 9,
+      "gesture": "PINCH_MIDDLE",
+      "descricao": "Polegar e médio pinçados — SELEÇÃO DE TEXTO (move cursor selecionando)",
+      "tier": "CONTROL",
+      "base": "NONE",
+      "_nota": "CONTROL com seleção — processado pelo sistema de movimento"
+    },
+
+    {
+      "id": 10,
+      "gesture": "OK_SIGN",
+      "descricao": "Círculo com polegar e indicador — ativa camada numérica",
+      "tier": "MODE",
+      "base": "NUM_MODE",
+      "num":  "BASE_MODE",
+      "sym":  null
+    },
+
+    {
+      "id": 11,
+      "gesture": "ROCK_HORNS",
+      "descricao": "Chifres (indicador + mínimo) — ativa camada de símbolos",
+      "tier": "MODE",
+      "base": "SYM_MODE",
+      "sym":  "BASE_MODE",
+      "num":  null
+    },
+
+    {
+      "id": 12,
+      "gesture": "CALL_ME",
+      "descricao": "Telefone (polegar + mínimo, vertical)",
+      "tier": "CHAR",
+      "base": "s",
+      "num":  "7",
+      "sym":  "*"
+    },
+
+    {
+      "id": 13,
+      "gesture": "SPIDER_MAN",
+      "descricao": "Spider-Man (polegar + indicador + mínimo, fechados)",
+      "tier": "CHAR",
+      "base": "n",
+      "num":  "8",
+      "sym":  "("
+    },
+
+    {
+      "id": 14,
+      "gesture": "LOVE_YOU",
+      "descricao": "I Love You (polegar + indicador + mínimo, abertos)",
+      "tier": "CHAR",
+      "base": "r",
+      "num":  "9",
+      "sym":  ")"
+    },
+
+    {
+      "id": 15,
+      "gesture": "POINT_UP",
+      "descricao": "Indicador apontando para cima",
+      "tier": "CHAR",
+      "base": "t",
+      "num":  "0",
+      "sym":  "!"
+    },
+
+    {
+      "id": 16,
+      "gesture": "POINT_DOWN",
+      "descricao": "Indicador apontando para baixo",
+      "tier": "CHAR",
+      "base": "l",
+      "num":  "+",
+      "sym":  "?"
+    },
+
+    {
+      "id": 17,
+      "gesture": "POINT_LEFT",
+      "descricao": "Indicador apontando para a esquerda",
+      "tier": "CHAR",
+      "base": "m",
+      "num":  "-",
+      "sym":  "/"
+    },
+
+    {
+      "id": 18,
+      "gesture": "POINT_RIGHT",
+      "descricao": "Indicador apontando para a direita",
+      "tier": "CHAR",
+      "base": "c",
+      "num":  "=",
+      "sym":  "\\"
+    },
+
+    {
+      "id": 19,
+      "gesture": "SWIPE_LEFT",
+      "descricao": "Movimento de varredura para a esquerda (não implementado no detector ainda)",
+      "tier": "CHAR",
+      "base": "NONE",
+      "num":  null,
+      "sym":  null
+    },
+
+    {
+      "id": 20,
+      "gesture": "SWIPE_RIGHT",
+      "descricao": "Movimento de varredura para a direita (não implementado no detector ainda)",
+      "tier": "CHAR",
+      "base": "NONE",
+      "num":  null,
+      "sym":  null
+    },
+
+    {
+      "id": 21,
+      "gesture": "THUMB_LEFT",
+      "descricao": "Polegar apontando para a esquerda",
+      "tier": "CHAR",
+      "base": "d",
+      "num":  "<",
+      "sym":  "{"
+    },
+
+    {
+      "id": 22,
+      "gesture": "THUMB_RIGHT",
+      "descricao": "Polegar apontando para a direita",
+      "tier": "CHAR",
+      "base": "p",
+      "num":  ">",
+      "sym":  "}"
+    },
+
+    {
+      "id": 23,
+      "gesture": "CLAW",
+      "descricao": "Garra — dedos levemente curvados",
+      "tier": "CHAR",
+      "base": "g",
+      "num":  "[",
+      "sym":  "|"
+    },
+
+    {
+      "id": 24,
+      "gesture": "FINGERS_CROSSED",
+      "descricao": "Indicador e médio cruzados",
+      "tier": "CHAR",
+      "base": "b",
+      "num":  "]",
+      "sym":  "~"
+    },
+
+    {
+      "id": 25,
+      "gesture": "GUN",
+      "descricao": "Pistola (polegar + indicador)",
+      "tier": "CHAR",
+      "base": "v",
+      "num":  "{",
+      "sym":  "`"
+    },
+
+    {
+      "id": 26,
+      "gesture": "BUNNY",
+      "descricao": "Coelho (indicador + médio juntos dobrados)",
+      "tier": "CHAR",
+      "base": "f",
+      "num":  "}",
+      "sym":  "_"
+    },
+
+    {
+      "id": 27,
+      "gesture": "THREE_COUNT",
+      "descricao": "Polegar + indicador + médio",
+      "tier": "CHAR",
+      "base": "h",
+      "num":  ";",
+      "sym":  "\""
+    },
+
+    {
+      "id": 28,
+      "gesture": "SURFER",
+      "descricao": "Surfista (polegar + mínimo, horizontal)",
+      "tier": "CHAR",
+      "base": "q",
+      "num":  ":",
+      "sym":  "'"
+    },
+
+    {
+      "id": 29,
+      "gesture": "MIDDLE_FINGER",
+      "descricao": "Dedo médio — BACKSPACE (segurar: apaga palavra inteira)",
+      "tier": "COMMAND",
+      "holdDelayMs": 350,
+      "repeatRateMs": 90,
+      "base": "BACKSPACE",
+      "num":  null,
+      "sym":  null
+    },
+
+    {
+      "id": 30,
+      "gesture": "RING_FINGER",
+      "descricao": "Dedo anelar",
+      "tier": "CHAR",
+      "base": "j",
+      "num":  "!",
+      "sym":  "«"
+    },
+
+    {
+      "id": 31,
+      "gesture": "PINKY_FINGER",
+      "descricao": "Dedo mínimo",
+      "tier": "CHAR",
+      "base": "k",
+      "num":  "?",
+      "sym":  "»"
+    },
+
+    {
+      "id": 32,
+      "gesture": "HALF_OPEN",
+      "descricao": "Mão meio aberta",
+      "tier": "CHAR",
+      "base": "x",
+      "num":  "\"",
+      "sym":  "…"
+    },
+
+    {
+      "id": 33,
+      "gesture": "WRIST_TILT_L",
+      "descricao": "Pulso inclinado para a esquerda — ENTER",
+      "tier": "COMMAND",
+      "base": "ENTER",
+      "num":  null,
+      "sym":  null
+    },
+
+    {
+      "id": 34,
+      "gesture": "WRIST_TILT_R",
+      "descricao": "Pulso inclinado para a direita — ponto final",
+      "tier": "COMMAND",
+      "base": ".",
+      "num":  "PASTE",
+      "sym":  "…"
+    }
+
+  ]
+}

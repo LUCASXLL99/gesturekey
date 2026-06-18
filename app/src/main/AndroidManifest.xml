@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ============================================================
+    AndroidManifest.xml — GestureKey v2
+    ============================================================
+    PASSO 1 — Coloque em: app/src/main/AndroidManifest.xml
+    Substitui TODO o conteúdo existente.
+    ============================================================
+    EXPLICAÇÃO ESTRUTURAL (para quem continuar sem conhecimento prévio):
+
+    Um IME (Input Method Editor) é um "teclado" do Android.
+    Não é uma Activity normal — é um Service especial.
+    O sistema operacional INSTANCIA e DESTRÓI esse Service
+    conforme o usuário foca/desfoca campos de texto.
+
+    Ciclo de vida de um IME:
+      1. Usuário clica em campo de texto
+      2. Android chama: GestureKeyboardService.onCreate()
+      3. Android chama: onCreateInputView() — aqui criamos a UI
+      4. Android chama: onStartInput() — campo de texto recebido
+      5. Usuário sai do campo → onFinishInput()
+      6. Teclado ocultado → onWindowHidden()
+      7. Dispositivo muda idioma etc → Service é destruído: onDestroy()
+
+    PERMISSÕES explicadas:
+    - CAMERA: obrigatório para acessar a câmera frontal no IME
+    - FOREGROUND_SERVICE: necessário no Android 9+ para rodar service
+      com acesso à câmera mesmo quando o app vai ao background
+    - FOREGROUND_SERVICE_CAMERA: obrigatório no Android 14+ (API 34)
+      sem isso, startForeground() com tipo "camera" lança SecurityException
+-->
+
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.gesturekey">
+
+    <!-- ── Permissões ──────────────────────────────────────────────── -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Acesso à câmera frontal para captura de gestos em tempo real -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Foreground service: mantém o processo vivo durante uso do IME -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Android 14+: especifica que o foreground service usa câmera -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+
+    <!-- ── Hardware ─────────────────────────────────────────────────── -->
+
+    <!-- Câmera traseira obrigatória (usamos frontal, mas hardware base) -->
+    <uses-feature android:name="android.hardware.camera" android:required="true" />
+
+    <!-- Câmera frontal: required=false para não bloquear instalação -->
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+
+    <!-- OpenGL ES 2.0: usado internamente pelo CameraX para preview -->
+    <uses-feature android:glEsVersion="0x00020000" android:required="true" />
+
+    <!-- ── Application ──────────────────────────────────────────────── -->
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:hardwareAccelerated="true"
+        android:theme="@style/Theme.GestureKey">
+
+        <!--
+            MainActivity: assistente de configuração.
+            Aparece quando o usuário abre o app pela primeira vez.
+            Guia o usuário para:
+              1. Habilitar o IME nas configurações do sistema
+              2. Selecionar o GestureKey como teclado padrão
+              3. Conceder permissão de câmera
+            Após configurado, o IME funciona de forma autônoma.
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+        <!--
+            GestureKeyboardService: o teclado em si.
+
+            BIND_INPUT_METHOD: somente o sistema Android pode se ligar
+            a este service. Protege contra apps maliciosos que tentariam
+            ler o teclado via binding direto.
+
+            foregroundServiceType="camera": necessário no Android 10+
+            para que o service possa usar a câmera. Deve coincidir com
+            o tipo passado para startForeground() no código Java.
+
+            exported=true: obrigatório — o sistema precisa iniciar o IME.
+
+            O meta-data "android.view.im" aponta para method.xml que
+            declara os subtipos do teclado (idioma, modo, etc.).
+        -->
+        <service
+            android:name=".GestureKeyboardService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_INPUT_METHOD"
+            android:foregroundServiceType="camera">
+
+            <!-- Marca este service como um IME para o Android -->
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+
+            <!-- Metadados do IME: subtypes, locale, mode -->
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+
+        </service>
+
+    </application>
+
+</manifest>

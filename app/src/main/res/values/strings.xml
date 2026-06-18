@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    res/values/strings.xml
+    PASSO 1 — Coloque em: app/src/main/res/values/strings.xml
+-->
+<resources>
+    <string name="app_name">GestureKey</string>
+    <string name="setup_title">Configurar GestureKey</string>
+    <string name="setup_step1">1. Habilite o teclado nas Configurações do sistema</string>
+    <string name="setup_step2">2. Selecione GestureKey como teclado padrão</string>
+    <string name="setup_step3">3. Conceda permissão de câmera</string>
+    <string name="btn_open_settings">Abrir Configurações de Teclado</string>
+    <string name="btn_select_keyboard">Selecionar este teclado</string>
+    <string name="btn_grant_camera">Conceder permissão de câmera</string>
+    <string name="status_ready">Pronto — use qualquer campo de texto</string>
+    <string name="status_camera_denied">Câmera negada — toque para conceder</string>
+</resources>

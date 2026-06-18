@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    res/xml/method.xml — Declaração do IME
+    PASSO 1 — Coloque em: app/src/main/res/xml/method.xml
+
+    O Android usa este arquivo para registrar o teclado no sistema.
+    'inputType' vazio = aceita qualquer tipo de campo de texto.
+    'Subtype' define modos/idiomas disponíveis no seletor de teclados.
+-->
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.gesturekey.MainActivity">
+
+    <subtype
+        android:label="Gestos"
+        android:imeSubtypeLocale="pt_BR"
+        android:imeSubtypeMode="keyboard"
+        android:isDefault="true" />
+
+</input-method>

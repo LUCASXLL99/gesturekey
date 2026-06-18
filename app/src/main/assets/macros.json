@@ -1,0 +1,75 @@
+{
+  "_comment": "GestureKey macros — source of truth. Copie para assets/macros.json",
+  "_version": 1,
+
+  "macros": [
+
+    {
+      "id": "macro_saudacao",
+      "name": "Saudação rápida",
+      "description": "Digita Olá e pressiona Enter",
+      "enabled": true,
+      "trigger_sequence": [0, 2],
+      "trigger_window_ms": 1800,
+      "actions": [
+        {"type": "text",    "value": "Olá, tudo bem?"},
+        {"type": "command", "value": "ENTER"}
+      ]
+    },
+
+    {
+      "id": "macro_copiar_colar",
+      "name": "Copiar e colar",
+      "description": "SELECT_ALL → COPY → ir para próximo campo → PASTE",
+      "enabled": true,
+      "trigger_sequence": [10, 5],
+      "trigger_window_ms": 2000,
+      "actions": [
+        {"type": "command", "value": "SELECT_ALL"},
+        {"type": "wait",    "value": "80"},
+        {"type": "command", "value": "COPY"},
+        {"type": "wait",    "value": "120"},
+        {"type": "command", "value": "PASTE"}
+      ]
+    },
+
+    {
+      "id": "macro_desfazer",
+      "name": "Desfazer linha",
+      "description": "Apaga até o início da linha",
+      "enabled": true,
+      "trigger_sequence": [1, 8],
+      "trigger_window_ms": 1500,
+      "actions": [
+        {"type": "command", "value": "CURSOR_END"},
+        {"type": "command", "value": "SELECT_HOME"},
+        {"type": "command", "value": "BACKSPACE"}
+      ]
+    },
+
+    {
+      "id": "macro_email",
+      "name": "Email pessoal",
+      "description": "Digita o endereço de email salvo",
+      "enabled": false,
+      "trigger_sequence": [0, 0, 4],
+      "trigger_window_ms": 2500,
+      "actions": [
+        {"type": "text", "value": "seu@email.com"}
+      ]
+    },
+
+    {
+      "id": "macro_data_hoje",
+      "name": "Data de hoje",
+      "description": "Placeholder — data é inserida via MacroEngine.resolveValue()",
+      "enabled": true,
+      "trigger_sequence": [27, 27],
+      "trigger_window_ms": 1800,
+      "actions": [
+        {"type": "text", "value": "{{DATE}}"}
+      ]
+    }
+
+  ]
+}
