@@ -13,3 +13,18 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Chave de assinatura
+*.jks
+*.keystore
+
+# Firebase
+google-services.json
+
+# Variáveis de ambiente / segredos
+*.env
+secrets.properties
+
+# SDK nativo (arquivos grandes que já causaram aviso)
+sdk/
+
