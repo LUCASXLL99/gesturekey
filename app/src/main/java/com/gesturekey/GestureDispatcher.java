@@ -174,7 +174,7 @@ public final class GestureDispatcher {
         dwellFired = true;
         lastFireMs = now;
         monitor.onGestureDispatched(pf.gestureId);
-        SupabaseLog.log(PalmHandTaskEngine.gestureIdToName(pf.gestureId));
+        LocalGestureLog.log(PalmHandTaskEngine.gestureIdToName(pf.gestureId));
 
         if (processor != null) processor.confirmHmmApex(pf.gestureId);
 

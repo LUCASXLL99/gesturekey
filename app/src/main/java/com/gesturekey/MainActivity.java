@@ -45,6 +45,9 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Inicializa o banco de dados local de gestos
+        LocalGestureLog.init(this);
+
         bridge = new CollectorBridge(this);
         bridge.setListener(new CollectorBridge.Listener() {
             @Override public void onProgress(int label, int kpCount) {

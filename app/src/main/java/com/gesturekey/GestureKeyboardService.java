@@ -87,7 +87,9 @@ public class GestureKeyboardService extends InputMethodService
 
     private static final long CAMERA_BIND_TIMEOUT_MS    = 8_000L;
 
-    private final LifecycleRegistry lifecycleRegistry = new LifecycleRegistry(this);
+    // Não-final: recriado em cada onCreate() para que o Android possa reusar a instância
+    // do serviço sem que o LifecycleRegistry fique preso no estado DESTROYED.
+    private LifecycleRegistry lifecycleRegistry;
     @Override public Lifecycle getLifecycle() { return lifecycleRegistry; }
 
     private volatile boolean serviceDestroyed = false;
@@ -189,9 +191,13 @@ public class GestureKeyboardService extends InputMethodService
 
     @Override
     public void onCreate() {
-        super.onCreate();
+        // Cria um novo registry antes de tudo — garante estado limpo mesmo que o Android
+        // reutilize a instância do serviço após um onDestroy() anterior.
+        lifecycleRegistry = new LifecycleRegistry(this);
         lifecycleRegistry.setCurrentState(Lifecycle.State.CREATED);
         lifecycleRegistry.setCurrentState(Lifecycle.State.STARTED);
+
+        super.onCreate();
 
         executorCamera = Executors.newSingleThreadExecutor();
         checkCameraPermission();
@@ -567,6 +573,15 @@ public class GestureKeyboardService extends InputMethodService
             scheduleEngineInit();
         }
 
+        // Apps de banco (e outros com FLAG_SECURE) podem deixar a câmera em estado
+        // RECOVERING quando o teclado some. Ao reaparecer, promove para IDLE para que
+        // scheduleCameraDebounce() dispare um novo bind em vez de ficar bloqueado.
+        if (cameraState == CameraState.RECOVERING) {
+            Log.i(TAG, "onWindowShown: câmera estava RECOVERING — forçando IDLE para rebind");
+            cameraState = CameraState.IDLE;
+            cameraBindingStartMs = 0L;
+        }
+
         if (cameraState != CameraState.BOUND) scheduleCameraDebounce();
         else                                    scheduleSurfaceSwitch(SurfaceTarget.PREVIEW);
 
@@ -628,13 +643,13 @@ public class GestureKeyboardService extends InputMethodService
     @Override
     public void onDestroy() {
         serviceDestroyed = true;
-        super.onDestroy();
-
-        lifecycleRegistry.setCurrentState(Lifecycle.State.CREATED);
-        lifecycleRegistry.setCurrentState(Lifecycle.State.DESTROYED);
+        // Cancela todos os runnables antes do super para evitar callbacks durante o teardown.
         cancelCameraDebounce(); cancelFlash(); cancelEngineRetry();
         cancelSurfaceSwitch();  cancelCameraWatchdog();
         if (runnablePerfLog != null) handlerMain.removeCallbacks(runnablePerfLog);
+
+        super.onDestroy();
+
         unbindCamera();
         if (wakeLock != null && wakeLock.isHeld()) { wakeLock.release(); wakeLock = null; }
 
@@ -655,6 +670,12 @@ public class GestureKeyboardService extends InputMethodService
         dummySurfaceProvider = null;
         monitor.logReport();
         stopForegroundService();
+
+        // DESTROYED deve ser o último passo — depois daqui o registry não pode mais avançar.
+        // Mover para o fim (em vez do início) evita que runnables agendados durante o teardown
+        // encontrem o lifecycle já destruído e tentem acessar recursos nulos.
+        lifecycleRegistry.setCurrentState(Lifecycle.State.CREATED);
+        lifecycleRegistry.setCurrentState(Lifecycle.State.DESTROYED);
         Log.i(TAG, "Service destruido");
     }
 
@@ -1034,6 +1055,9 @@ public class GestureKeyboardService extends InputMethodService
     private void ensureLifecycleResumed(){
         if(serviceDestroyed)return;
         Lifecycle.State s=lifecycleRegistry.getCurrentState();
+        // DESTROYED não pode avançar — só acontece se chamado após onDestroy(), que já seta
+        // serviceDestroyed=true, então esse caso nunca deveria chegar aqui. Guard defensivo.
+        if(s==Lifecycle.State.DESTROYED)return;
         if(s==Lifecycle.State.INITIALIZED||s==Lifecycle.State.CREATED)lifecycleRegistry.setCurrentState(Lifecycle.State.STARTED);
         if(lifecycleRegistry.getCurrentState()==Lifecycle.State.STARTED)lifecycleRegistry.setCurrentState(Lifecycle.State.RESUMED);
     }
